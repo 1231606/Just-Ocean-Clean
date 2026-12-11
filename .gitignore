@@ -19,6 +19,7 @@ build/
 Packages/
 Package.pins
 Package.resolved
+Config/GoogleMaps.local.xcconfig
 
 # CocoaPods
 Pods/

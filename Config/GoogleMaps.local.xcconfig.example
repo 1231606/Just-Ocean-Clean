@@ -1,0 +1,4 @@
+// Copy this file to GoogleMaps.local.xcconfig and set your restricted key.
+// Enable Maps SDK for iOS and Places API (New) with billing in Google Cloud.
+// Restrict this key to the app's bundle identifier and those APIs.
+GOOGLE_MAPS_API_KEY = REPLACE_WITH_YOUR_RESTRICTED_KEY

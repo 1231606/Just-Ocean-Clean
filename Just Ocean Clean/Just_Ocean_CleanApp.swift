@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct Just_Ocean_CleanApp: App {
+    init() {
+        GoogleMapsPlatform.configure()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
