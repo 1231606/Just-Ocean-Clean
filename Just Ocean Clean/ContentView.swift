@@ -28,6 +28,7 @@ enum AppRoute: Hashable {
     case cleanupReview(UUID)
     case cleanupComplete(UUID)
     case settings
+    case appearanceThemes
     case googleSDKLicenses
     case createCommunityPost(String?)
     case createOrganizationEvent
@@ -41,21 +42,27 @@ enum AppRoute: Hashable {
 }
 
 struct OceanTheme {
-    static let canvas = Color(red: 0.96, green: 0.98, blue: 0.99)
-    static let navy = Color(red: 0.07, green: 0.20, blue: 0.29)
-    static let blue = Color(red: 0.02, green: 0.42, blue: 0.67)
-    static let paleBlue = Color(red: 0.89, green: 0.95, blue: 0.98)
-    static let teal = Color(red: 0.08, green: 0.52, blue: 0.49)
-    static let paleTeal = Color(red: 0.90, green: 0.96, blue: 0.94)
-    static let muted = Color(red: 0.36, green: 0.46, blue: 0.54)
-    static let border = Color(red: 0.85, green: 0.90, blue: 0.93)
+    static var canvas: Color { AppearanceSettings.shared.palette.canvas }
+    static var surface: Color { AppearanceSettings.shared.palette.surface }
+    static var surfaceAlt: Color { AppearanceSettings.shared.palette.surfaceAlt }
+    static var navy: Color { AppearanceSettings.shared.palette.navy }
+    static var blue: Color { AppearanceSettings.shared.palette.blue }
+    static var paleBlue: Color { AppearanceSettings.shared.palette.paleBlue }
+    static var teal: Color { AppearanceSettings.shared.palette.teal }
+    static var paleTeal: Color { AppearanceSettings.shared.palette.paleTeal }
+    static var muted: Color { AppearanceSettings.shared.palette.muted }
+    static var border: Color { AppearanceSettings.shared.palette.border }
+    static var actionText: Color { AppearanceSettings.shared.palette.actionText }
+    static var shadow: Color { AppearanceSettings.shared.palette.shadow }
 }
 
 struct ContentView: View {
     @State private var store = AppStore()
+    @State private var appearance = AppearanceSettings.shared
     @State private var selectedTab: MainTab = .home
     @State private var path: [AppRoute] = []
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -68,8 +75,15 @@ struct ContentView: View {
             }
         }
         .environment(store)
+        .environment(appearance)
         .tint(OceanTheme.blue)
-        .preferredColorScheme(.light)
+        .preferredColorScheme(appearance.useSystemAppearance ? nil : appearance.activeTheme.colorScheme)
+        .animation(themeAnimation, value: appearance.activeTheme)
+        .transaction { transaction in
+            if appearance.animationIntensity == .off || reduceMotion {
+                transaction.disablesAnimations = true
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 store.lockForBackground()
@@ -92,6 +106,22 @@ struct ContentView: View {
                     .background(Color.red.opacity(0.9))
                     .padding(.horizontal, 12)
                     .padding(.top, 6)
+            }
+        }
+        .overlay {
+            if appearance.interfaceEffectsEnabled {
+                LinearGradient(
+                    colors: [
+                        appearance.palette.accent.opacity(0.025),
+                        .clear,
+                        appearance.palette.accentSecondary.opacity(0.02)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
         }
     }
@@ -156,6 +186,8 @@ struct ContentView: View {
                         )
                     case .settings:
                         SettingsView(path: $path, onLogOut: endSession, onDeleteData: deleteAllData)
+                    case .appearanceThemes:
+                        AppearanceThemesView(path: $path)
                     case .googleSDKLicenses:
                         GoogleSDKLicensesView(path: $path)
                     case .createCommunityPost(let initialCaption):
@@ -213,10 +245,20 @@ struct ContentView: View {
     private func deleteAllData() {
         do {
             try store.deleteAllLocalData()
+            appearance.resetToDefaults()
             path.removeAll()
             selectedTab = .home
         } catch {
             store.reportAccountError("Local data couldn't be fully deleted: \(error.localizedDescription)")
+        }
+    }
+
+    private var themeAnimation: Animation? {
+        guard !reduceMotion else { return nil }
+        return switch appearance.animationIntensity {
+        case .off: nil
+        case .subtle: .easeInOut(duration: 0.18)
+        case .full: .spring(response: 0.38, dampingFraction: 0.78)
         }
     }
 }
@@ -246,10 +288,7 @@ struct LocalWelcomeView: View {
                     Text("Just Ocean Clean")
                         .font(.system(size: 31, weight: .bold, design: .rounded))
                         .foregroundStyle(OceanTheme.navy)
-                    Text("Small actions. Cleaner shores.")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(OceanTheme.blue)
-                    Text("Keep track of cleanups, share progress, and bring your community together.")
+                    Text("Track cleanups, share updates, and find local events.")
                         .font(.subheadline)
                         .foregroundStyle(OceanTheme.muted)
                 }
@@ -264,7 +303,7 @@ struct LocalWelcomeView: View {
                         .autocorrectionDisabled()
                         .submitLabel(.continue)
                         .padding(14)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 13))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 13))
                         .overlay(RoundedRectangle(cornerRadius: 13).stroke(OceanTheme.border, lineWidth: 1))
                         .onSubmit(continueLocally)
                     if let errorMessage {
@@ -289,7 +328,7 @@ struct LocalWelcomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(15)
-                .background(.white, in: RoundedRectangle(cornerRadius: 15))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
                 Spacer(minLength: 30)
             }
             .padding(.horizontal, 22)
@@ -388,8 +427,8 @@ struct BottomDock: View {
         .padding(.horizontal, 8)
         .padding(.top, 11)
         .padding(.bottom, 5)
-        .background(.white)
-        .shadow(color: OceanTheme.navy.opacity(0.08), radius: 12, y: -3)
+        .background(OceanTheme.surface)
+        .shadow(color: OceanTheme.shadow.opacity(0.08), radius: 12, y: -3)
     }
 }
 
@@ -477,7 +516,7 @@ struct PrimaryActionButton: View {
                 }
             }
             .font(.subheadline.weight(.bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(OceanTheme.actionText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 15)
             .background(disabled ? OceanTheme.muted.opacity(0.4) : OceanTheme.blue, in: RoundedRectangle(cornerRadius: 14))
@@ -510,7 +549,7 @@ struct EmptyState: View {
         }
         .frame(maxWidth: .infinity)
         .padding(24)
-        .background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 20))
     }
 }
 
@@ -545,7 +584,7 @@ struct InformationLinksSection: View {
                                 .foregroundStyle(OceanTheme.muted)
                         }
                         .padding(14)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
                     }
                 }
             }
@@ -565,8 +604,8 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 22) {
                 ScreenHeader(
                     eyebrow: "JUST OCEAN CLEAN",
-                    title: "Small actions.\nCleaner shores.",
-                    subtitle: "Every piece you collect makes a difference."
+                    title: "Just Ocean Clean",
+                    subtitle: "Track cleanups, share updates, and find local events."
                 )
                 impactCard
                 VStack(spacing: 10) {
@@ -600,7 +639,7 @@ struct HomeView: View {
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(.white.opacity(0.16), in: Capsule())
+                    .background(OceanTheme.actionText.opacity(0.16), in: Capsule())
             }
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 impactValue("\(totalItems)", label: "items collected")
@@ -608,7 +647,7 @@ struct HomeView: View {
                 impactValue("\(store.data.cleanupRecords.count)", label: "cleanups completed")
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(OceanTheme.actionText)
         .padding(18)
         .background(OceanTheme.blue, in: RoundedRectangle(cornerRadius: 20))
     }
@@ -616,7 +655,7 @@ struct HomeView: View {
     private func impactValue(_ value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value).font(.system(size: 25, weight: .bold, design: .rounded))
-            Text(label).font(.caption).foregroundStyle(.white.opacity(0.82))
+            Text(label).font(.caption).foregroundStyle(OceanTheme.actionText.opacity(0.82))
         }
     }
 
@@ -627,7 +666,7 @@ struct HomeView: View {
                 .foregroundStyle(OceanTheme.navy)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 7)
-                .background(.white, in: RoundedRectangle(cornerRadius: 13))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 13))
                 .overlay(RoundedRectangle(cornerRadius: 13).stroke(OceanTheme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -723,7 +762,7 @@ struct CleanupLandingView: View {
             }
         }
         .padding(12)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func cleanupRecordCard(_ record: CleanupRecord) -> some View {
@@ -747,7 +786,7 @@ struct CleanupLandingView: View {
                 .foregroundStyle(OceanTheme.blue)
         }
         .padding(12)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
@@ -835,7 +874,7 @@ struct OrganizeTimesView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 18))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 18))
     }
 }
 
@@ -875,7 +914,7 @@ struct AccountView: View {
                     }
                 }
                 .padding(18)
-                .background(.white, in: RoundedRectangle(cornerRadius: 20))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 20))
                 .onAppear {
                     displayName = store.data.profile.displayName
                     groupName = store.data.profile.groupName
@@ -891,7 +930,7 @@ struct AccountView: View {
                         .foregroundStyle(OceanTheme.navy)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 15))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
                 }
                 .buttonStyle(.plain)
             }
@@ -912,7 +951,7 @@ struct AccountView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .background(.white, in: RoundedRectangle(cornerRadius: 15))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
     }
 }
 
@@ -945,7 +984,18 @@ struct SettingsView: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+                Button {
+                    path.append(.appearanceThemes)
+                } label: {
+                    Label("Appearance & Themes", systemImage: "paintpalette")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(OceanTheme.navy)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(15)
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Default cleanup environment")
                         .font(.subheadline.weight(.semibold))
@@ -964,7 +1014,7 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                 }
                 .padding(16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Weight display")
                         .font(.subheadline.weight(.semibold))
@@ -983,7 +1033,7 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                 }
                 .padding(16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
 
                 Button {
                     path.append(.googleSDKLicenses)
@@ -993,7 +1043,7 @@ struct SettingsView: View {
                         .foregroundStyle(OceanTheme.navy)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(15)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
 
@@ -1032,7 +1082,7 @@ struct SettingsView: View {
                         .foregroundStyle(OceanTheme.muted)
                 }
                 .padding(16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
 
                 Button(action: onLogOut) {
                     Label("Log out", systemImage: "rectangle.portrait.and.arrow.right")
@@ -1040,7 +1090,7 @@ struct SettingsView: View {
                         .foregroundStyle(OceanTheme.navy)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(15)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
                 Text("Logging out ends this local session but keeps your email and app content on this device.")
@@ -1054,7 +1104,7 @@ struct SettingsView: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(15)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
                 Text("This removes the saved email, profile, preferences, cleanup drafts and records, posts, events, and attached media from this device. It does not delete anything from a server.")

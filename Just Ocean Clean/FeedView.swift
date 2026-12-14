@@ -43,7 +43,7 @@ struct FeedView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Community")
                         .font(.title2.weight(.bold))
-                    Text("A cleaner shore, together.")
+                    Text("Posts from your community.")
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.82))
                 }
@@ -74,7 +74,7 @@ struct FeedView: View {
                 .foregroundStyle(OceanTheme.navy)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 50)
-                .background(.white.opacity(0.96), in: Capsule())
+                .background(OceanTheme.surface.opacity(0.96), in: Capsule())
                 .overlay(Capsule().stroke(OceanTheme.border, lineWidth: 1))
                 .shadow(color: .black.opacity(posts.isEmpty ? 0.08 : 0.2), radius: 10, y: 3)
                 .contentShape(Capsule())

@@ -24,7 +24,7 @@ struct CleanupSetupView: View {
                         .foregroundStyle(OceanTheme.muted)
                 }
                 .padding(.top, 16)
-                Text("Small actions.\nCleaner shores.")
+                Text("Set up a cleanup")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(OceanTheme.navy)
                 Text("Set up your cleanup. Your progress is saved as a draft on this device.")
@@ -79,7 +79,7 @@ struct CleanupSetupView: View {
                         .foregroundStyle(OceanTheme.muted)
                 }
                 .padding(16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 18))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 18))
 
                 PrimaryActionButton(title: "Start collecting", symbol: "arrow.right") {
                     saveDraft()
@@ -176,7 +176,7 @@ struct CleanupTrackerView: View {
                     Spacer()
                     Text("02 / 03").font(.caption.weight(.semibold)).foregroundStyle(OceanTheme.muted)
                 }
-                Text("Every piece counts.")
+                Text("Add collected items")
                     .font(.title2.weight(.bold))
                     .foregroundStyle(OceanTheme.navy)
                 HStack(spacing: 0) {
@@ -187,7 +187,7 @@ struct CleanupTrackerView: View {
                         label: "CATEGORIES"
                     )
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(OceanTheme.actionText)
                 .padding(18)
                 .background(OceanTheme.blue, in: RoundedRectangle(cornerRadius: 18))
 
@@ -239,7 +239,7 @@ struct CleanupTrackerView: View {
     private func stat(_ value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value).font(.system(size: 24, weight: .bold, design: .rounded))
-            Text(label).font(.system(size: 9, weight: .medium)).foregroundStyle(.white.opacity(0.8))
+            Text(label).font(.system(size: 9, weight: .medium)).foregroundStyle(OceanTheme.actionText.opacity(0.8))
         }
     }
 
@@ -270,7 +270,7 @@ struct CleanupTrackerView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 15))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
     }
 
     private func countButton(_ symbol: String, disabled: Bool, action: @escaping () -> Void) -> some View {
@@ -369,7 +369,7 @@ struct CleanupReviewView: View {
                 }
                 .font(.subheadline)
                 .padding(16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 18))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 18))
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Add measured weight (optional)")
@@ -384,7 +384,7 @@ struct CleanupReviewView: View {
                             .foregroundStyle(OceanTheme.muted)
                     }
                     .padding(13)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                    .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 12))
                     Text("Only enter a weight you measured; this value is saved with the cleanup.")
                         .font(.caption)
                         .foregroundStyle(OceanTheme.muted)
@@ -578,7 +578,7 @@ struct CleanupCompleteView: View {
                             metric("\(record.peopleCount)", title: "People helping")
                         }
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(OceanTheme.actionText)
                     .padding(18)
                     .background(OceanTheme.blue, in: RoundedRectangle(cornerRadius: 18))
                     HStack {
@@ -595,7 +595,7 @@ struct CleanupCompleteView: View {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(OceanTheme.teal)
                     }
                     .padding(15)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 15))
+                    .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
                     HStack(spacing: 10) {
                         Image(systemName: "leaf.fill").foregroundStyle(OceanTheme.teal)
                         VStack(alignment: .leading, spacing: 3) {
@@ -629,7 +629,7 @@ struct CleanupCompleteView: View {
     private func metric(_ value: String, title: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value).font(.system(size: 24, weight: .bold, design: .rounded))
-            Text(title).font(.caption).foregroundStyle(.white.opacity(0.82))
+            Text(title).font(.caption).foregroundStyle(OceanTheme.actionText.opacity(0.82))
         }
     }
 }

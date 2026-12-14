@@ -82,7 +82,7 @@ struct NearbyView: View {
                 } label: {
                     Text(option.rawValue)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(mode == option ? .white : OceanTheme.navy)
+                        .foregroundStyle(mode == option ? OceanTheme.actionText : OceanTheme.navy)
                         .padding(.horizontal, 11)
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity)
@@ -122,7 +122,7 @@ struct NearbyView: View {
                     }
                 }
                 .padding(13)
-                .background(.white, in: RoundedRectangle(cornerRadius: 13))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 13))
                 .overlay(RoundedRectangle(cornerRadius: 13).stroke(OceanTheme.border, lineWidth: 1))
 
                 if !places.suggestions.isEmpty {
@@ -152,7 +152,7 @@ struct NearbyView: View {
                             }
                         }
                     }
-                    .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                    .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
                 }
             }
 
@@ -178,6 +178,8 @@ struct NearbyView: View {
                     places: places.places,
                     center: center,
                     selectedPlaceID: places.selectedPlace?.id,
+                    markerColor: UIColor(OceanTheme.blue),
+                    secondaryMarkerColor: UIColor(OceanTheme.teal),
                     onSelect: places.selectPlace,
                     onCameraIdle: places.mapMoved
                 )
@@ -192,8 +194,8 @@ struct NearbyView: View {
                                 .font(.caption.weight(.semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 9)
-                                .background(.white, in: Capsule())
-                                .shadow(color: OceanTheme.navy.opacity(0.14), radius: 5, y: 2)
+                                .background(OceanTheme.surface, in: Capsule())
+                                .shadow(color: OceanTheme.shadow.opacity(0.14), radius: 5, y: 2)
                         }
                         .padding(10)
                     }
@@ -304,7 +306,7 @@ struct NearbyView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var locationTitle: String {
@@ -398,7 +400,7 @@ struct NearbyView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func openReportSearch(for place: NearbyPlace) {
@@ -459,7 +461,7 @@ struct NearbyView: View {
             }
         }
         .padding(14)
-        .background(.white, in: RoundedRectangle(cornerRadius: 15))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
     }
 
     private var eventsContent: some View {
@@ -544,7 +546,7 @@ struct NearbyView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 18))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func opportunityCard(_ opportunity: CleanupOpportunity) -> some View {
@@ -590,7 +592,7 @@ struct NearbyView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 18))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private var matchingEvents: [OrganizationEvent] {
@@ -626,7 +628,7 @@ struct NearbyView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func searchField(_ prompt: String, text: Binding<String>) -> some View {
@@ -638,7 +640,7 @@ struct NearbyView: View {
                 .autocorrectionDisabled()
         }
         .padding(13)
-        .background(.white, in: RoundedRectangle(cornerRadius: 13))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 13))
         .overlay(RoundedRectangle(cornerRadius: 13).stroke(OceanTheme.border, lineWidth: 1))
     }
 
@@ -660,6 +662,8 @@ private struct NearbyPlaceMap: UIViewRepresentable {
     let places: [NearbyPlace]
     let center: NearbyCoordinate
     let selectedPlaceID: String?
+    let markerColor: UIColor
+    let secondaryMarkerColor: UIColor
     let onSelect: (String) -> Void
     let onCameraIdle: (NearbyCoordinate) -> Void
 
@@ -698,7 +702,7 @@ private struct NearbyPlaceMap: UIViewRepresentable {
             marker.title = place.name
             marker.snippet = place.description
             marker.userData = place.id
-            marker.icon = GMSMarker.markerImage(with: place.id == selectedPlaceID ? .systemBlue : .systemTeal)
+            marker.icon = GMSMarker.markerImage(with: place.id == selectedPlaceID ? markerColor : secondaryMarkerColor)
             marker.map = mapView
             context.coordinator.markers[place.id] = marker
         }
@@ -759,6 +763,6 @@ struct GoogleSDKLicensesView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
     }
 }

@@ -50,7 +50,7 @@ struct CommunityComposerView: View {
                         .frame(minHeight: 220)
                         .scrollContentBackground(.hidden)
                         .padding(10)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 15))
+                        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 15))
                         .overlay(alignment: .topLeading) {
                             if caption.isEmpty {
                                 Text("What did you clean up today?")
@@ -321,7 +321,7 @@ struct OrganizationComposerView: View {
                         .datePickerStyle(.compact)
                 }
                 .padding(14)
-                .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
 
                 VStack(alignment: .leading, spacing: 7) {
                     Text("People needed *")
@@ -334,7 +334,7 @@ struct OrganizationComposerView: View {
                     }
                 }
                 .padding(14)
-                .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 14))
 
                 field("Group or organization name *") {
                     TextField("Your group", text: $groupName)
@@ -434,7 +434,7 @@ struct OrganizationComposerView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.white, in: RoundedRectangle(cornerRadius: 13))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 13))
                 .overlay {
                     RoundedRectangle(cornerRadius: 13)
                         .stroke(selectedPresetID == preset.id ? OceanTheme.blue : OceanTheme.border, lineWidth: 1)
@@ -493,7 +493,7 @@ struct OrganizationComposerView: View {
             content()
                 .font(.subheadline)
                 .padding(13)
-                .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(OceanTheme.border, lineWidth: 1))
         }
     }
@@ -507,7 +507,7 @@ struct OrganizationComposerView: View {
                 .frame(minHeight: height)
                 .scrollContentBackground(.hidden)
                 .padding(8)
-                .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(alignment: .topLeading) {
                     if text.wrappedValue.isEmpty {
                         Text(placeholder)
