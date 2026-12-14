@@ -68,7 +68,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .cybercoreMetalheart:
             ThemePalette(
                 canvas: 0x15141A, surface: 0x211F28, surfaceAlt: 0x2C2934,
-                primary: 0xF2EDF5, secondary: 0xB7ACBE, accent: 0xD33DA8,
+                primary: 0xF2EDF5, secondary: 0xB7ACBE, accent: 0xDF4CB8,
                 accentSecondary: 0x46C9DB, accentSoft: 0x45223E,
                 accentSecondarySoft: 0x1D3A43, border: 0x49424F,
                 positive: 0x74C9A3, actionText: 0x1E1120, shadow: 0x08070A
@@ -79,12 +79,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 primary: 0x432C3A, secondary: 0x8B7182, accent: 0xBD3275,
                 accentSecondary: 0x9A76AA, accentSoft: 0xF9E4EF,
                 accentSecondarySoft: 0xF0E8F4, border: 0xEBD3E0,
-                positive: 0x548873, actionText: 0x432C3A, shadow: 0x63384F
+                positive: 0x548873, actionText: 0xFFFFFF, shadow: 0x63384F
             )
         case .genXSoftClub:
             ThemePalette(
                 canvas: 0xF1F0EA, surface: 0xFFFFFF, surfaceAlt: 0xE8E7DE,
-                primary: 0x343936, secondary: 0x70766F, accent: 0x5C806F,
+                primary: 0x343936, secondary: 0x70766F, accent: 0x527360,
                 accentSecondary: 0x806B87, accentSoft: 0xE4EEE8,
                 accentSecondarySoft: 0xEEE8F0, border: 0xD8D9D0,
                 positive: 0x4F8469, actionText: 0xFFFFFF, shadow: 0x39463F
@@ -95,7 +95,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 primary: 0x3E4A3F, secondary: 0x727866, accent: 0x8D592B,
                 accentSecondary: 0x4C8A91, accentSoft: 0xF2E5CF,
                 accentSecondarySoft: 0xDDECEF, border: 0xDDD6B9,
-                positive: 0x4B8058, actionText: 0x3E4A3F, shadow: 0x5A5236
+                positive: 0x4B8058, actionText: 0xFFFFFF, shadow: 0x5A5236
             )
         case .frutigerAero:
             ThemePalette(
@@ -118,6 +118,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
 struct ThemePalette {
     let accentHex: UInt32
+    let surfaceHex: UInt32
+    let canvasHex: UInt32
+    let primaryHex: UInt32
+    let secondaryHex: UInt32
+    let actionTextHex: UInt32
     let canvas: Color
     let surface: Color
     let surfaceAlt: Color
@@ -155,6 +160,11 @@ struct ThemePalette {
         shadow: UInt32
     ) {
         accentHex = accent
+        surfaceHex = surface
+        canvasHex = canvas
+        primaryHex = primary
+        secondaryHex = secondary
+        actionTextHex = actionText
         self.canvas = Color(hex: canvas)
         self.surface = Color(hex: surface)
         self.surfaceAlt = Color(hex: surfaceAlt)

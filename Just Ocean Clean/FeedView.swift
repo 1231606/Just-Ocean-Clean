@@ -37,6 +37,7 @@ struct FeedView: View {
                 .scrollTargetBehavior(.paging)
                 .scrollIndicators(.hidden)
                 .background(.black)
+                .clipped()
             }
 
             HStack {
@@ -174,7 +175,7 @@ private struct FeedPostPage: View {
                 .padding(.bottom, 26)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
-            .ignoresSafeArea()
+            .clipped()
         }
     }
 

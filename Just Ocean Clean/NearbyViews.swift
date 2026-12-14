@@ -74,25 +74,15 @@ struct NearbyView: View {
     }
 
     private var modePicker: some View {
-        HStack(spacing: 7) {
-            ForEach(NearbySearchMode.allCases) { option in
-                Button {
-                    mode = option
-                    placeSearchFocused = false
-                } label: {
-                    Text(option.rawValue)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(mode == option ? OceanTheme.actionText : OceanTheme.navy)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity)
-                        .background(mode == option ? OceanTheme.blue : .white, in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
+        ThemedSegmentedControl(
+            label: "Nearby search mode",
+            options: NearbySearchMode.allCases,
+            selection: $mode,
+            title: \.rawValue
+        )
+        .onChange(of: mode) { _, _ in
+            placeSearchFocused = false
         }
-        .padding(5)
-        .background(OceanTheme.paleBlue, in: Capsule())
     }
 
     private var placesContent: some View {

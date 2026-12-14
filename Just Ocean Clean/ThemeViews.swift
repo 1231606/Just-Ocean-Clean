@@ -132,16 +132,16 @@ private struct ThemePreviewCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(theme.name)
                             .font(.headline)
-                            .foregroundStyle(OceanTheme.navy)
+                            .foregroundStyle(palette.primary)
                         Text(theme.description)
                             .font(.subheadline)
-                            .foregroundStyle(OceanTheme.muted)
+                            .foregroundStyle(palette.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
-                        .foregroundStyle(isSelected ? palette.accent : OceanTheme.muted)
+                        .foregroundStyle(isSelected ? palette.accent : palette.secondary)
                         .accessibilityHidden(true)
                 }
 
@@ -177,7 +177,7 @@ private struct ThemePreviewCard: View {
 
                 Text(isApplied ? "Currently applied" : (isSelected ? "Previewing" : "Tap to preview"))
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(isSelected ? palette.accent : OceanTheme.muted)
+                    .foregroundStyle(isSelected ? palette.accent : palette.secondary)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)

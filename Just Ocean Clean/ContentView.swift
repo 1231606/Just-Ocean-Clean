@@ -526,6 +526,43 @@ struct PrimaryActionButton: View {
     }
 }
 
+struct ThemedSegmentedControl<Option: Identifiable & Equatable>: View {
+    @Environment(AppearanceSettings.self) private var appearance
+    let label: String
+    let options: [Option]
+    @Binding var selection: Option
+    let title: (Option) -> String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options) { option in
+                let isSelected = selection == option
+                Button {
+                    selection = option
+                } label: {
+                    Text(title(option))
+                        .font(.subheadline.weight(isSelected ? .semibold : .medium))
+                        .foregroundStyle(
+                            isSelected ? appearance.palette.actionText : appearance.palette.primary
+                        )
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(
+                            isSelected ? appearance.palette.accent : appearance.palette.surface,
+                            in: RoundedRectangle(cornerRadius: 10)
+                        )
+                        .contentShape(RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(appearance.palette.surfaceAlt, in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+}
+
 struct EmptyState: View {
     let symbol: String
     let title: String
@@ -1000,18 +1037,15 @@ struct SettingsView: View {
                     Text("Default cleanup environment")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(OceanTheme.navy)
-                    Picker(
-                        "Default cleanup environment",
+                    ThemedSegmentedControl(
+                        label: "Default cleanup environment",
+                        options: CleanupEnvironment.allCases,
                         selection: Binding(
                             get: { store.data.preferences.preferredEnvironment },
                             set: { store.data.preferences.preferredEnvironment = $0 }
-                        )
-                    ) {
-                        ForEach(CleanupEnvironment.allCases) { environment in
-                            Text(environment.rawValue).tag(environment)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                        ),
+                        title: \.rawValue
+                    )
                 }
                 .padding(16)
                 .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -1019,18 +1053,15 @@ struct SettingsView: View {
                     Text("Weight display")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(OceanTheme.navy)
-                    Picker(
-                        "Weight display",
+                    ThemedSegmentedControl(
+                        label: "Weight display",
+                        options: WeightUnit.allCases,
                         selection: Binding(
                             get: { store.data.preferences.weightUnit },
                             set: { store.data.preferences.weightUnit = $0 }
-                        )
-                    ) {
-                        ForEach(WeightUnit.allCases) { unit in
-                            Text(unit.label).tag(unit)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                        ),
+                        title: \.label
+                    )
                 }
                 .padding(16)
                 .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 16))
