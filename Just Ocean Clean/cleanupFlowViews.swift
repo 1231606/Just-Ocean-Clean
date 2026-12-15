@@ -176,6 +176,7 @@ struct CleanupTrackerView: View {
                     Spacer()
                     Text("02 / 03").font(.caption.weight(.semibold)).foregroundStyle(OceanTheme.muted)
                 }
+                timerCard
                 Text("Add collected items")
                     .font(.title2.weight(.bold))
                     .foregroundStyle(OceanTheme.navy)
@@ -212,6 +213,7 @@ struct CleanupTrackerView: View {
                 .font(.caption)
                 .foregroundStyle(OceanTheme.muted)
                 PrimaryActionButton(title: "Review cleanup", symbol: "arrow.right") {
+                    finishTimer()
                     store.saveDraft(draft)
                     path.append(.cleanupReview(draftID))
                 }
@@ -234,6 +236,81 @@ struct CleanupTrackerView: View {
         } message: {
             Text("The saved cleanup is no longer available.")
         }
+    }
+
+    private var timerCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Cleanup timer", systemImage: "timer")
+                    .font(.headline)
+                    .foregroundStyle(OceanTheme.navy)
+                Spacer()
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let elapsed = CleanupTimer.formatted(draft.timer?.elapsed(at: context.date) ?? 0)
+                    Text(elapsed)
+                        .font(.title3.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(OceanTheme.navy)
+                        .accessibilityLabel("Elapsed cleanup time")
+                        .accessibilityValue(elapsed)
+                }
+            }
+            Text(timerStatus)
+                .font(.caption)
+                .foregroundStyle(OceanTheme.muted)
+            HStack(spacing: 10) {
+                Button {
+                    if draft.timer?.isRunning == true {
+                        pauseTimer()
+                    } else {
+                        var timer = draft.timer ?? CleanupTimer()
+                        timer.start()
+                        draft.timer = timer
+                        store.saveDraft(draft)
+                    }
+                } label: {
+                    Label(
+                        draft.timer?.isRunning == true ? "Pause" : (draft.timer?.hasStarted == true ? "Resume" : "Start"),
+                        systemImage: draft.timer?.isRunning == true ? "pause.fill" : "play.fill"
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                if draft.timer?.hasStarted == true {
+                    Button("Finish timer") {
+                        finishTimer()
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .buttonStyle(.bordered)
+                    .disabled(draft.timer?.isFinished == true)
+                }
+            }
+        }
+        .padding(16)
+        .background(OceanTheme.surface, in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private var timerStatus: String {
+        guard let timer = draft.timer, timer.hasStarted else {
+            return "Start the timer to record cleanup time. Works offline."
+        }
+        if timer.isRunning {
+            return "Running even when the app is closed. Pause or finish when you stop."
+        }
+        return timer.isFinished ? "Timer finished. Resume to add more time." : "Timer paused. Resume or finish when ready."
+    }
+
+    private func pauseTimer() {
+        guard var timer = draft.timer else { return }
+        timer.pause()
+        draft.timer = timer
+        store.saveDraft(draft)
+    }
+
+    private func finishTimer() {
+        guard var timer = draft.timer else { return }
+        timer.finish()
+        draft.timer = timer
+        store.saveDraft(draft)
     }
 
     private func stat(_ value: String, label: String) -> some View {
@@ -346,6 +423,12 @@ struct CleanupReviewView: View {
                         Text("Items collected")
                         Spacer()
                         Text("\(draft.itemTotal)").fontWeight(.bold).foregroundStyle(OceanTheme.blue)
+                    }
+                    HStack {
+                        Text("Cleanup duration")
+                        Spacer()
+                        Text(draft.timer.flatMap { $0.hasStarted ? CleanupTimer.formatted($0.elapsed()) : nil } ?? "Not recorded")
+                            .foregroundStyle(OceanTheme.muted)
                     }
                     ForEach(CleanupCategory.allCases.filter { draft.itemCounts[$0.rawValue, default: 0] > 0 }) { category in
                         HStack {

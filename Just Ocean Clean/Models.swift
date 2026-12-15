@@ -58,6 +58,43 @@ enum WeightUnit: String, CaseIterable, Identifiable, Codable {
     var shortLabel: String { self == .pounds ? "lb" : "kg" }
 }
 
+struct CleanupTimer: Codable, Equatable {
+    private(set) var accumulatedSeconds: TimeInterval = 0
+    private(set) var startedAt: Date?
+    private(set) var hasStarted = false
+    private(set) var isFinished = false
+
+    var isRunning: Bool { startedAt != nil }
+
+    func elapsed(at date: Date = .now) -> TimeInterval {
+        accumulatedSeconds + (startedAt.map { max(0, date.timeIntervalSince($0)) } ?? 0)
+    }
+
+    mutating func start(at date: Date = .now) {
+        guard !isRunning else { return }
+        hasStarted = true
+        isFinished = false
+        startedAt = date
+    }
+
+    mutating func pause(at date: Date = .now) {
+        guard isRunning else { return }
+        accumulatedSeconds = elapsed(at: date)
+        startedAt = nil
+    }
+
+    mutating func finish(at date: Date = .now) {
+        guard hasStarted else { return }
+        pause(at: date)
+        isFinished = true
+    }
+
+    static func formatted(_ interval: TimeInterval) -> String {
+        let seconds = Int(max(0, interval))
+        return String(format: "%02d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60)
+    }
+}
+
 struct CleanupDraft: Identifiable, Codable, Equatable {
     var id: UUID
     var peopleCount: Int
@@ -69,6 +106,7 @@ struct CleanupDraft: Identifiable, Codable, Equatable {
     var weightInPounds: Double?
     var photoFilename: String?
     var createdAt: Date
+    var timer: CleanupTimer?
 
     static func fresh(environment: CleanupEnvironment = .saltwater) -> CleanupDraft {
         CleanupDraft(
@@ -102,6 +140,7 @@ struct CleanupRecord: Identifiable, Codable {
     var weightInPounds: Double?
     var photoFilename: String?
     var completedAt: Date
+    var durationSeconds: TimeInterval?
 
     init(draft: CleanupDraft, completedAt: Date = .now) {
         id = draft.id
@@ -113,6 +152,7 @@ struct CleanupRecord: Identifiable, Codable {
         itemCounts = draft.itemCounts
         weightInPounds = draft.weightInPounds
         photoFilename = draft.photoFilename
+        durationSeconds = draft.timer.flatMap { $0.hasStarted ? $0.elapsed(at: completedAt) : nil }
         self.completedAt = completedAt
     }
 
@@ -295,15 +335,26 @@ final class AppStore {
             storedEmail = nil
             persistenceError = "The locally stored email couldn't be read from Keychain: \(error.localizedDescription)"
         }
-        isLoggedIn = UserDefaults.standard.bool(forKey: Self.sessionKey) && storedEmail != nil
+        isLoggedIn = UserDefaults.standard.bool(forKey: Self.sessionKey)
+            && (storedEmail != nil || UserDefaults.standard.bool(forKey: Self.guestSessionKey))
         isAppLocked = isLoggedIn && data.preferences.biometricLockEnabled
     }
 
     private static let sessionKey = "JustOceanClean.sessionActive"
+    private static let guestSessionKey = "JustOceanClean.guestSession"
 
     func startSession(email: String) throws {
         try EmailKeychain.save(email)
         storedEmail = email
+        UserDefaults.standard.set(false, forKey: Self.guestSessionKey)
+        UserDefaults.standard.set(true, forKey: Self.sessionKey)
+        isLoggedIn = true
+        isAppLocked = data.preferences.biometricLockEnabled
+        biometricError = nil
+    }
+
+    func startGuestSession() {
+        UserDefaults.standard.set(true, forKey: Self.guestSessionKey)
         UserDefaults.standard.set(true, forKey: Self.sessionKey)
         isLoggedIn = true
         isAppLocked = data.preferences.biometricLockEnabled
@@ -312,6 +363,7 @@ final class AppStore {
 
     func logOut() {
         UserDefaults.standard.set(false, forKey: Self.sessionKey)
+        UserDefaults.standard.removeObject(forKey: Self.guestSessionKey)
         isLoggedIn = false
         isAppLocked = false
         biometricError = nil
@@ -324,6 +376,7 @@ final class AppStore {
         }
         try FileManager.default.createDirectory(at: mediaDirectory, withIntermediateDirectories: true)
         UserDefaults.standard.removeObject(forKey: Self.sessionKey)
+        UserDefaults.standard.removeObject(forKey: Self.guestSessionKey)
         data = AppData()
         storedEmail = nil
         isLoggedIn = false

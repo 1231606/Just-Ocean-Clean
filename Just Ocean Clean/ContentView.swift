@@ -317,6 +317,14 @@ struct LocalWelcomeView: View {
                         disabled: validEmail == nil,
                         action: continueLocally
                     )
+                    Button("Continue without email") {
+                        store.startGuestSession()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    Text("Cleanups and drafts are stored on this device and work offline.")
+                        .font(.caption)
+                        .foregroundStyle(OceanTheme.muted)
                 }
                 VStack(alignment: .leading, spacing: 7) {
                     Label("Stored securely on this device", systemImage: "lock.shield")
@@ -816,6 +824,11 @@ struct CleanupLandingView: View {
                 Text("\(record.itemTotal) items · \(record.completedAt.formatted(date: .abbreviated, time: .omitted))")
                     .font(.caption)
                     .foregroundStyle(OceanTheme.muted)
+                if let duration = record.durationSeconds {
+                    Label(CleanupTimer.formatted(duration), systemImage: "timer")
+                        .font(.caption)
+                        .foregroundStyle(OceanTheme.muted)
+                }
             }
             Spacer()
             Text("\(record.peopleCount) \(record.peopleCount == 1 ? "person" : "people")")
